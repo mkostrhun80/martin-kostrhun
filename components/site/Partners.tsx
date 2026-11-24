@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics';
 import { partners, partnerCategories, partnersSource, type PartnerCategory } from '@/lib/partners';
 import type { PartnerRibbon } from '@/lib/partner-ribbon';
 import { sitePath } from '@/lib/site-path';
@@ -58,7 +59,7 @@ export function Partners() {
   const move = (direction: number) => { setPlaying(false); ribbon.current?.step(direction); };
   return <section id="zazemi" className="page-section partners-new partners-ribbon" aria-labelledby="partners-heading">
     <div className="partners-summary"><div><h2 id="partners-heading">Zázemí eDO finance.</h2><p>Možnosti napříč finančním trhem. Konkrétní nabídku posuzuji podle vaší situace.</p></div></div>
-    <div className="partner-category" role="group" aria-label="Oblast partnerů">{(['Všichni', ...partnerCategories] as const).map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{value}</button>)}</div>
+    <div className="partner-category" role="group" aria-label="Oblast partnerů">{(['Všichni', ...partnerCategories] as const).map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => { setCategory(value); trackEvent('partner_filter', { category: value }); }}>{value}</button>)}</div>
     <noscript><style>{'.partner-ribbon-stage{height:auto!important;overflow:visible!important}'}</style></noscript>
     <div ref={stage} className="partner-ribbon-stage" data-static={reduced || unavailable ? 'true' : undefined}
       onPointerDown={event => { gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY }; }}

@@ -21,8 +21,8 @@ export const assets = {
 export const siteConfig = {
   name: 'Martin Kostrhun', email: 'martin.kostrhun@edofinance.cz',
   role: 'finanční specialista',
-  title: 'Finanční specialista v Hradci Králové | Martin Kostrhun',
-  description: 'Martin Kostrhun, finanční specialista eDO finance v Hradci Králové. Hypotéky, investice, pojištění a finanční plán. Osobně i online.',
+  title: 'Martin Kostrhun — Finanční poradce a specialista | Hradec Králové',
+  description: 'Martin Kostrhun — finanční poradce a specialista eDO finance v Hradci Králové. Hypotéky, investice, pojištění a finanční plán. Osobně i online.',
   introduction: 'Jsem Martin Kostrhun, finanční specialista eDO finance v Hradci Králové. Pomáhám s hypotékami, investicemi, pojištěním a finančním plánem. Spolupráci řešíme osobně, online nebo telefonicky.',
   phone: '+420 733 428 135', phoneHref: 'tel:+420733428135',
   address: 'Gočárova třída 1620/30', city: '500 02 Hradec Králové',

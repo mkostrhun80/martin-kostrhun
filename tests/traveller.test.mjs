@@ -51,16 +51,16 @@ test('distance sampling preserves both endpoints and has no discontinuities', ()
   }
 });
 
-test('arrival happens on the second screen below the fixed header, including short screens', () => {
+test('arrival completes while the second screen is centered in view, including short screens', () => {
   for (const [height, viewport, mobile] of [[680, 640, true], [844, 844, true], [680, 390, false], [900, 900, false], [1100, 1215, false]]) {
     const top = height + (mobile ? 96 : 120);
     const t = journeyTiming(height, top, viewport, mobile);
-    assert.ok(t.start >= 16 && t.start < t.collapseEnd);
+    assert.ok(t.start >= 12 && t.start < t.collapseEnd);
     assert.ok(t.collapseEnd < t.travelEnd && t.travelEnd < t.expandEnd);
     assert.ok(t.travelEnd - t.collapseEnd >= 100);
     assert.ok(t.expandEnd - t.travelEnd >= 180);
-    assert.ok(top - t.expandEnd >= Math.min(89, viewport * .14) - .01);
-    assert.ok(top - t.expandEnd <= 120);
+    assert.ok(top - t.expandEnd >= Math.min(520, viewport * (mobile ? .40 : .46)) - .01);
+    assert.ok(top - t.expandEnd <= 520);
     assert.ok(t.expandEnd < height + 150, 'the journey does not extend into services');
   }
 });

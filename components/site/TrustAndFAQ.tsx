@@ -1,6 +1,7 @@
-import { approvedReviews, defaultFAQ, type Review } from '@/lib/public-data';
+import { approvedReviews, type Review } from '@/lib/public-data';
 import { FeedbackExperience } from './FeedbackExperience';
 import { FeedbackDisclosure } from './FeedbackDisclosure';
+import { FAQSection } from './FAQSection';
 export function ReviewCard({ review }: { review: Review }) {
   return <article className="review-card"><p className="review-text">„{review.text}“</p><div><strong>{review.displayName}</strong><span>{review.verified ? 'Ověřená spolupráce' : 'Neověřená recenze'}</span><time dateTime={review.createdAt}>{new Date(review.createdAt).toLocaleDateString('cs-CZ', { timeZone: 'Europe/Prague' })}</time></div><span className="review-rating" aria-label={`Hodnocení ${review.rating} z 5`}>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span></article>;
 }
@@ -12,5 +13,5 @@ export function Trust() {
   </section>;
 }
 export function FAQ() {
-  return <section id="otazky" className="page-section faq-new" aria-labelledby="faq-heading"><div className="section-heading"><h2 id="faq-heading">Časté otázky<span>.</span></h2><p>Praktické odpovědi před první schůzkou.</p></div><div className="faq-list">{defaultFAQ.map(f => <details id={`otazka-${f.id}`} key={f.id}><summary>{f.question}<span aria-hidden="true">＋</span></summary><p>{f.answer}{f.source && <> <a href={f.source.href} target="_blank" rel="noreferrer">{f.source.label} ↗</a></>}</p></details>)}</div></section>;
+  return <FAQSection />;
 }

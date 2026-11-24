@@ -46,12 +46,12 @@ export function routePoint(route: ReturnType<typeof sampleRoute>, distance: numb
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
-/** Arrival ends with the second photograph below the fixed navigation. */
+/** Arrival completes while the second photograph and heading sit centered in view. */
 export function journeyTiming(heroHeight: number, targetTop: number, viewportHeight: number, mobile: boolean) {
-  const start = mobile ? 32 : 16;
-  const collapseEnd = Math.max(start + 160, heroHeight * (mobile ? .34 : .36));
-  const travelEnd = Math.max(collapseEnd + 100, heroHeight * (mobile ? .55 : .61));
-  const expandEnd = Math.max(travelEnd + 180, targetTop - Math.min(120, viewportHeight * .14));
+  const start = mobile ? 16 : 12;
+  const collapseEnd = Math.max(start + 120, heroHeight * (mobile ? .21 : .22));
+  const travelEnd = Math.max(collapseEnd + 100, heroHeight * (mobile ? .35 : .36));
+  const expandEnd = Math.max(travelEnd + 180, targetTop - Math.min(520, viewportHeight * (mobile ? .40 : .46)));
   return { start, collapseEnd, travelEnd, expandEnd };
 }
 
