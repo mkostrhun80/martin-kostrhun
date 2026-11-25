@@ -9,9 +9,10 @@ export type AnalyticsLogEntry = {
 
 declare global {
   interface Window {
+    [key: `ga-disable-${string}`]: boolean | undefined;
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
-    clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] };
+    clarity?: ((...args: unknown[]) => void) & { q?: IArguments[] };
     __mkAnalyticsLog?: AnalyticsLogEntry[];
   }
 }
@@ -24,14 +25,30 @@ export const CLARITY_PROJECT_ID = /^[a-z0-9]+$/i.test(rawClarityId) ? rawClarity
 
 let analyticsEnabled = false;
 let gaConfigured = false;
-let clarityConfigured = false;
+
+function googleConsent(allowed: boolean) {
+  return {
+    analytics_storage: allowed ? 'granted' : 'denied',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  };
+}
+
+function clarityConsent(allowed: boolean) {
+  window.clarity?.('consentv2', {
+    analytics_Storage: allowed ? 'granted' : 'denied',
+    ad_Storage: 'denied',
+  });
+}
 
 function ensureGtag() {
   if (typeof window === 'undefined') return null;
   window.dataLayer = window.dataLayer || [];
   if (typeof window.gtag !== 'function') {
-    window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+    window.gtag = function gtag() {
+      // eslint-disable-next-line prefer-rest-params -- Match Google's command queue format.
+      window.dataLayer?.push(arguments);
     };
   }
   return window.gtag;
@@ -79,25 +96,19 @@ export function enableAnalytics() {
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   if (GA_MEASUREMENT_ID) {
+    window[`ga-disable-${GA_MEASUREMENT_ID}`] = false;
     const gtag = ensureGtag();
     if (gtag) {
       if (!gaConfigured) {
-        gtag('consent', 'default', {
-          analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        });
+        gtag('consent', 'default', googleConsent(true));
         gtag('js', new Date());
-        gtag('config', GA_MEASUREMENT_ID, { anonymize_ip: true });
+        gtag('config', GA_MEASUREMENT_ID, {
+          allow_google_signals: false,
+          allow_ad_personalization_signals: false,
+        });
         gaConfigured = true;
       } else {
-        gtag('consent', 'update', {
-          analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        });
+        gtag('consent', 'update', googleConsent(true));
       }
     }
     if (!document.querySelector('script[data-mk-analytics="ga4"]')) {
@@ -110,16 +121,14 @@ export function enableAnalytics() {
   }
 
   if (CLARITY_PROJECT_ID) {
-    if (!clarityConfigured) {
-      if (typeof window.clarity !== 'function') {
-        const queueFn = function clarity(...args: unknown[]) {
-          queueFn.q = queueFn.q || [];
-          queueFn.q.push(args);
-        } as ((...args: unknown[]) => void) & { q?: unknown[][] };
-        window.clarity = queueFn;
-      }
-      clarityConfigured = true;
+    if (typeof window.clarity !== 'function') {
+      const queueFn: NonNullable<Window['clarity']> = function clarity() {
+        // eslint-disable-next-line prefer-rest-params -- Match the Clarity bootstrap queue format.
+        (queueFn.q ??= []).push(arguments);
+      };
+      window.clarity = queueFn;
     }
+    clarityConsent(true);
     if (!document.querySelector('script[data-mk-analytics="clarity"]')) {
       const script = document.createElement('script');
       script.async = true;
@@ -133,13 +142,15 @@ export function enableAnalytics() {
 /** Disable analytics tracking and clear analytics cookies on withdrawal. */
 export function disableAnalytics() {
   analyticsEnabled = false;
-  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
-    window.gtag('consent', 'update', {
-      analytics_storage: 'denied',
-      ad_storage: 'denied',
-      ad_user_data: 'denied',
-      ad_personalization: 'denied',
-    });
+  if (typeof window !== 'undefined') {
+    if (GA_MEASUREMENT_ID) window[`ga-disable-${GA_MEASUREMENT_ID}`] = true;
+    try {
+      window.gtag?.('consent', 'update', googleConsent(false));
+    } catch { /* Cookie deletion and reload still apply if the vendor fails. */ }
+    try {
+      clarityConsent(false);
+    } catch { /* Cookie deletion and reload still apply if the vendor fails. */ }
+    delete window.__mkAnalyticsLog;
   }
   clearAnalyticsCookies();
 }

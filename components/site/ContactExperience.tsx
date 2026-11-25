@@ -121,7 +121,7 @@ function Field({
 function Privacy() {
   return (
     <p className="privacy-note">
-      Údaje použiji k odpovědi. Zprávu doručuje Web3Forms.{' '}
+      Údaje použiji k odpovědi. {formsReady && <>Zprávu doručuje Web3Forms. </>}
       <Link href="/dokumenty/osobni-udaje" prefetch={false}>Ochrana osobních údajů</Link>.
     </p>
   );
@@ -166,6 +166,7 @@ function Form({
 }) {
   return (
     <form
+      data-clarity-mask="True"
       ref={formRef}
       className={className}
       action={CONTACT_ACTION}

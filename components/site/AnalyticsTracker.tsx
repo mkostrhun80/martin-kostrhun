@@ -22,7 +22,7 @@ export function AnalyticsTracker() {
 
     prevAllowed.current = true;
     enableAnalytics();
-    trackEvent('page_view', { path: window.location.pathname || '/' });
+    // GA4 and Clarity record page views through their own tags.
 
     const reachedDepths = new Set<number>();
     const seenSections = new Set<string>();

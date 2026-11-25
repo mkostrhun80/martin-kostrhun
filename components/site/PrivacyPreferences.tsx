@@ -43,7 +43,11 @@ export function PrivacyPreferences({ children }: { children: ReactNode }) {
       }
     });
     const changed = (event: StorageEvent) => {
-      if (event.key === PRIVACY_KEY) location.reload();
+      if (event.key !== PRIVACY_KEY) return;
+      if (readPreferences(event.oldValue).analytics && !readPreferences(event.newValue).analytics) {
+        disableAnalytics();
+      }
+      location.reload();
     };
     addEventListener('storage', changed);
     addEventListener('home-intro-ready', ready);
@@ -115,7 +119,7 @@ export function PrivacyPreferences({ children }: { children: ReactNode }) {
             />
             <span>
               <strong>Analytické cookies a chování na webu</strong>
-              <small>Pomáhají měřit návštěvnost, čtenost sekcí a kliknutí na odkazy (Google Analytics / Microsoft Clarity).</small>
+              <small>Google Analytics měří návštěvnost. Microsoft Clarity pomáhá vyhodnotit kliknutí a posun stránky pomocí map a záznamů relací s maskovanými formuláři.</small>
             </span>
           </label>
           <label className="privacy-choice">

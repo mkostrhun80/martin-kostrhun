@@ -152,6 +152,7 @@ export function FeedbackExperience() {
 
   return (
     <form
+      data-clarity-mask="True"
       ref={form}
       id="zpetna-vazba"
       className="plain-form feedback-form"

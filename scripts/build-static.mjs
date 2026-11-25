@@ -23,7 +23,7 @@ if (result.status !== 0) process.exit(result.status || 1);
 await generateStaticHeaders('out', env.NEXT_PUBLIC_BASE_PATH);
 await writeFile('out/.nojekyll', '');
 await writeFile('out/deployment.json', JSON.stringify({
-  revision: process.env.GITHUB_SHA || null,
+  revision: process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || null,
   siteURL: env.NEXT_PUBLIC_SITE_URL,
   basePath: env.NEXT_PUBLIC_BASE_PATH,
   formsEnabled: env.NEXT_PUBLIC_FORMS_VERIFIED === 'true',
