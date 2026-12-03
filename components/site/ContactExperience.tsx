@@ -21,7 +21,6 @@ import { formsReady } from '@/lib/form-config';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { usePrivacyPreferences } from './PrivacyPreferences';
 
-const topics = ['Bydlení', 'Investice', 'Pojištění', 'Finanční plán', 'Něco jiného'];
 type Notice = { kind: 'sent' | 'activation' | 'error'; text: string; href?: string } | null;
 type Model = {
   draft: EmailDraft;
@@ -56,29 +55,27 @@ function Field({
   placeholder,
   className = '',
   rows = 4,
-  select = false,
 }: {
   model: Model;
-  field: 'name' | 'email' | 'message' | 'topic';
+  field: 'name' | 'email' | 'message';
   label: string;
   compactLabel?: string;
   placeholder?: string;
   className?: string;
   rows?: number;
-  select?: boolean;
 }) {
   const id = 'contact-email-' + field;
-  const error = field === 'topic' ? undefined : model.errors[field];
+  const error = model.errors[field];
   const common = {
     id,
-    name: field === 'topic' ? 'topic' : field,
+    name: field,
     value: model.draft[field],
     disabled: model.busy,
-    required: field !== 'topic',
+    required: true,
     'aria-label': label,
     'aria-invalid': !!error,
     'aria-describedby': error ? id + '-error' : undefined,
-    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       model.update(field, event.target.value),
   };
   return (
@@ -91,22 +88,14 @@ function Field({
       )}
       {field === 'message' ? (
         <textarea {...common} placeholder={placeholder} minLength={10} maxLength={3000} rows={rows} />
-      ) : select ? (
-        <select {...common}>
-          <option value="">Obecný dotaz</option>
-          {model.draft.topic && !topics.includes(model.draft.topic) && <option>{model.draft.topic}</option>}
-          {topics.map(topic => (
-            <option key={topic}>{topic}</option>
-          ))}
-        </select>
       ) : (
         <input
           {...common}
           type={field === 'email' ? 'email' : 'text'}
-          autoComplete={field === 'name' ? 'name' : field === 'email' ? 'email' : undefined}
+          autoComplete={field === 'name' ? 'name' : 'email'}
           placeholder={placeholder}
           minLength={field === 'name' ? 2 : undefined}
-          maxLength={field === 'name' ? 100 : field === 'email' ? 150 : 120}
+          maxLength={field === 'name' ? 100 : 150}
         />
       )}
       {error && (
@@ -302,7 +291,6 @@ function ContactCard({ model, formRef }: { model: Model; formRef: RefObject<HTML
             </p>
           </div>
           <Fields model={model} />
-          <Field model={model} field="topic" label="O čem si napíšeme?" select />
           <Field model={model} field="message" label="Vaše zpráva" placeholder="Dobrý den, Martine, rád/a bych s vámi probral/a…" rows={4} />
           {formsReady ? (
             <CaptchaGate
