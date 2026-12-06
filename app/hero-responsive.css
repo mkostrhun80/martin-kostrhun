@@ -80,9 +80,21 @@
     font-size: 12px!important;
   }
 }
+
+/* Leave a small gutter above the browser controls on phones. */
+@media(max-width:560px), (max-width:1000px) and (max-height:600px) {
+  .hero-signature {
+    --hero-mobile-gap: clamp(12px, 2.5svh, 24px);
+    gap: var(--hero-mobile-gap);
+    min-height: 320px!important;
+    padding-block: max(clamp(24px, 7svh, 64px), env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .hero-signature .hero-artwork { gap: var(--hero-mobile-gap); }
+  .hero-signature .hero-name { font-size: min(25.5cqw, 20svh, 165px); }
+  .hero-signature .hero-photo-layer { max-height: min(110vw, 525px); }
+}
 @media(min-width:561px) and (max-width:1000px) and (max-height:600px) {
-  .hero-signature { height: max(520px, 100svh)!important; min-height: max(520px, 100svh)!important; padding-top: 32px; }
   .hero-signature .hero-artwork { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 28px; }
-  .hero-signature .hero-name { font-size: min(25.5cqw, 190px); text-align: left; }
-  .hero-signature .hero-photo-layer { justify-self: end; width: min(100%, calc((max(100svh, 520px) - 220px) * .8)); height: auto; max-height: none; }
+  .hero-signature .hero-name { font-size: min(25.5cqw, 24svh, 190px); text-align: left; }
+  .hero-signature .hero-photo-layer { justify-self: end; width: min(100%, 38svh); height: auto; max-height: none; }
 }
