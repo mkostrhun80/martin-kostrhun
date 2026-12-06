@@ -12,7 +12,9 @@ export function SignatureIntro() {
     const root = document.documentElement;
     const stage = ref.current;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!stage || root.dataset.homeIntro !== 'pending') return;
+    if (!stage || !window.__mkHomeIntroPending) return;
+    // React can remove the pre-paint attribute when it recovers from hydration.
+    root.dataset.homeIntro = 'pending';
     let frame = 0;
     let disposed = false;
     let completed = false;
@@ -25,6 +27,7 @@ export function SignatureIntro() {
       if (disposed || completed) return;
       completed = true;
       cancelAnimationFrame(frame);
+      window.__mkHomeIntroPending = false;
       root.dataset.homeIntro = 'ready';
       markPlayed();
       dispatchEvent(new Event('home-intro-ready'));
@@ -92,7 +95,12 @@ export function SignatureIntro() {
       document.removeEventListener('visibilitychange', visibility);
       reduced.removeEventListener('change', preference);
       // Client navigation must never carry the homepage's hidden chrome along.
-      queueMicrotask(() => { if (!document.querySelector('.signature-intro')) root.dataset.homeIntro = 'ready'; });
+      queueMicrotask(() => {
+        if (document.querySelector('.signature-intro') || !window.__mkHomeIntroPending) return;
+        window.__mkHomeIntroPending = false;
+        root.dataset.homeIntro = 'ready';
+        dispatchEvent(new Event('home-intro-ready'));
+      });
     };
   }, []);
 

@@ -5,6 +5,7 @@ import { homeIntroBootstrap } from '../lib/home-intro.ts';
 
 function bootstrap({ hash = '', scroll = 0, reduced = false, played = false, storageBlocked = false } = {}) {
   const dataset = {}, timers = [];
+  const window = { setTimeout: fn => timers.push(fn) };
   runInNewContext(homeIntroBootstrap, {
     location: { hash, search: '' }, scrollY: scroll,
     URLSearchParams,
@@ -12,17 +13,20 @@ function bootstrap({ hash = '', scroll = 0, reduced = false, played = false, sto
     matchMedia: () => ({ matches: reduced }),
     sessionStorage: { getItem() { if (storageBlocked) throw Error('SecurityError'); return played ? '1' : null; } },
     document: { documentElement: { dataset } },
-    window: { setTimeout: fn => timers.push(fn) },
+    window,
   });
-  return { dataset, timers };
+  return { dataset, timers, window };
 }
 
 test('first entry starts the signature and a hydration failure releases the page', () => {
-  const { dataset, timers } = bootstrap();
+  const { dataset, timers, window } = bootstrap();
   assert.equal(dataset.homeIntro, 'pending');
   assert.equal(timers.length, 1);
+  delete dataset.homeIntro;
+  assert.equal(window.__mkHomeIntroPending, true, 'React can clear the attribute without losing the queued intro');
   timers[0]();
   assert.equal(dataset.homeIntro, 'ready');
+  assert.equal(window.__mkHomeIntroPending, false);
 });
 
 test('deep links, restored scroll, reduced motion and repeat visits show content immediately', () => {
